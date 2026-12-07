@@ -44,14 +44,15 @@ function decorate(transport, ctx) {
           ...native.properties,
           script: { type: 'string', description: 'Saved PTC script name. Provide either script or code.' },
           project: { type: 'string', description: 'Explicit source project ID for a saved script. Optional.' },
+          expectedRevision: { type: 'string', description: 'If supplied, execute only this revision of a saved script.' },
         },
       }
     },
     async execute(args, exec) {
       if (!args || typeof args !== 'object' || Array.isArray(args)) return transport.execute(args, exec)
-      const { script, project, ...native } = args
+      const { script, project, expectedRevision, ...native } = args
       if (script === undefined) {
-        if (project !== undefined) throw new ToolArgsError(['project requires script'])
+        if (project !== undefined || expectedRevision !== undefined) throw new ToolArgsError(['project and expectedRevision require script'])
         return transport.execute(args, exec)
       }
       if (native.code !== undefined) throw new ToolArgsError(['provide either code or script'])
@@ -62,6 +63,9 @@ function decorate(transport, ctx) {
       exec.signal.throwIfAborted()
       const target = project === undefined ? projectForAgent(exec.agent).id : project
       const saved = withLibrary(library => library.get(target, scriptName(script)))
+      if (expectedRevision !== undefined && expectedRevision !== saved.revision) {
+        throw new Error('The saved PTC script revision changed. Reload the script before running it.')
+      }
       const origin = { name: saved.name, project: saved.project, revision: saved.revision }
       return runWithSavedPtcOrigin(exec.token, origin, () => transport.execute({ ...native, code: saved.code }, exec))
     },

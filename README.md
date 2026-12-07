@@ -4,10 +4,10 @@ PTCWork 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 
 
 ## 快速开始
 
-需要 DeepSeek Harness `0.2.2-rc.5` 和 Node.js 24 或更新版本。从 [v0.2.0 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v0.2.0) 下载 `dsh-ptcwork-0.2.0.tgz` 和 `ptc.patch.yml`，放在同一个目录。已有 PTCWork 的用户可在原 profile 上用新版包重新运行安装命令，原有脚本可继续使用。
+需要 DeepSeek Harness `0.2.2-rc.5` 和 Node.js 24 或更新版本。从 [v0.2.1 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v0.2.1) 下载 `dsh-ptcwork-0.2.1.tgz` 和 `ptc.patch.yml`，放在同一个目录。已有 PTCWork 的用户可在原 profile 上用新版包重新运行安装命令，原有脚本可继续使用。
 
 ```sh
-dsh plugin --profile headless add ./dsh-ptcwork-0.2.0.tgz
+dsh plugin --profile headless add ./dsh-ptcwork-0.2.1.tgz
 dsh headless --patch ./ptc.patch.yml "用 ptc_scripts 列出当前项目的 PTC 脚本"
 ```
 
@@ -53,6 +53,10 @@ console.log(await tools.ptc_scripts({
 
 跨项目参数只决定脚本来源，实际执行沿用调用 Agent 的当前工作目录、可用工具、沙箱和审批策略。临时程序仍使用原生的 `run_code({ code, description })`。
 
+## 与闹钟联动
+
+[DSH-MultipleConnect](https://github.com/Lin928rain/DSH-MultipleConnect/releases/tag/v1.0.0) 的主动唤醒可以定时调用已保存的脚本，也可以在脚本成功后把结果交给 Agent。目标会话的预设需要启用 PTCWork 执行器。宿主可用 `ptcWorkLibrary` 服务枚举项目和脚本元数据，并在调度时通过 `run_code` 的可选 `expectedRevision` 执行刚读到的版本。
+
 | `ptc_scripts` 操作 | 参数 |
 | --- | --- |
 | `projects` | 列出含脚本的项目及其 ID |
@@ -83,7 +87,7 @@ if (origin) {
 安装用户命令行后即可运行 `dsh-ptcwork`。如果已克隆仓库，也可以在源码目录运行 `node src/cli.js`。
 
 ```sh
-npm install --global --omit=peer ./dsh-ptcwork-0.2.0.tgz
+npm install --global --omit=peer ./dsh-ptcwork-0.2.1.tgz
 dsh-ptcwork projects
 dsh-ptcwork list --project .
 dsh-ptcwork get hello --project .

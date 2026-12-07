@@ -1,25 +1,52 @@
 {
   "name": "dsh-ptcwork",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A shared, project-scoped PTC script library for DeepSeek Harness",
   "homepage": "https://github.com/Lin928rain/DSH-PTCWork#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/Lin928rain/DSH-PTCWork.git" },
-  "bugs": { "url": "https://github.com/Lin928rain/DSH-PTCWork/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lin928rain/DSH-PTCWork.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lin928rain/DSH-PTCWork/issues"
+  },
   "type": "module",
-  "keywords": ["deepseek-harness", "dsh-plugin", "ptc"],
-  "engines": { "node": ">=24", "dsh": "0.2.2-rc.5" },
-  "bin": { "dsh-ptcwork": "./src/cli.js" },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "ptc"
+  ],
+  "engines": {
+    "node": ">=24",
+    "dsh": "0.2.2-rc.5"
+  },
+  "bin": {
+    "dsh-ptcwork": "./src/cli.js"
+  },
   "exports": {
     ".": "./src/plugin.js",
     "./executor": "./src/executor.js",
-    "./origin": { "types": "./src/origin.d.ts", "default": "./src/origin.js" },
+    "./origin": {
+      "types": "./src/origin.d.ts",
+      "default": "./src/origin.js"
+    },
     "./package.json": "./package.json"
   },
-  "files": ["src", "cordis.patch.yml", "ptc.patch.yml"],
-  "scripts": { "test": "node --disable-warning=ExperimentalWarning --test" },
+  "files": [
+    "src",
+    "cordis.patch.yml",
+    "ptc.patch.yml"
+  ],
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
   "peerDependencies": {
     "@deepseek-ai/dsh-tool-executor-ptc": "0.2.2-rc.5",
     "@deepseek-ai/dsh-tools": "0.2.2-rc.5"
   },
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
 }

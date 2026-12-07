@@ -1,5 +1,5 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { projectForAgent, withLibrary } from './store.js'
+import { projectForAgent, scriptName, withLibrary } from './store.js'
 
 export const name = 'ptcwork-library'
 export const inject = ['tools']
@@ -14,6 +14,19 @@ const actions = {
 }
 
 export function apply(ctx) {
+  ctx.provide('ptcWorkLibrary', Object.freeze({
+    version: 1,
+    catalog: () => withLibrary(library => library.projects().map(({ id, path }) => ({
+      id, path, scripts: library.list(id).map(({ name, description }) => ({ name, description })),
+    }))),
+    resolve(agent, project, name) {
+      const target = project ?? projectForAgent(agent).id
+      return withLibrary(library => {
+        const { revision, description } = library.get(target, scriptName(name))
+        return { project: target, name, revision, description }
+      })
+    },
+  }))
   ctx.tools.register(defineTool({
     name: 'ptc_scripts',
     description: 'Manage reusable PTC scripts. Save useful TypeScript run_code programs with create so they can be called in later sessions. '
