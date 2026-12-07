@@ -1,0 +1,9 @@
+- id: tool-executor-native
+  disabled: true
+
+- id: tool-executor-ptc
+  disabled: true
+
+- insert:
+    - id: ptcwork-executor
+      name: dsh-ptcwork/executor

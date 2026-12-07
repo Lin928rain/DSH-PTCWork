@@ -1,0 +1,91 @@
+# DSH PTCWork
+
+PTCWork 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的持久化 PTC 脚本库。Agent 可以把可复用的 TypeScript `run_code` 程序保存为命名脚本，在新会话或重启 Harness 后按名称运行。脚本默认按项目查找，用户也能从命令行管理同一个库。
+
+## 快速开始
+
+需要 DeepSeek Harness `0.2.2-rc.5` 和 Node.js 24 或更新版本。从 [v0.1.0 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v0.1.0) 下载 `dsh-ptcwork-0.1.0.tgz` 和 `ptc.patch.yml`，放在同一个目录。
+
+```sh
+dsh plugin --profile headless add ./dsh-ptcwork-0.1.0.tgz
+dsh headless --patch ./ptc.patch.yml "用 ptc_scripts 列出当前项目的 PTC 脚本"
+```
+
+在实际项目目录启动 DSH，即可让 Agent 使用该项目的脚本。此时把命令中的 `--patch` 路径换成下载文件的绝对路径。要让 Headless 每次启动都启用 PTCWork，可将该补丁合入 profile 的 `cordis.patch.yml`。
+
+### Web / Desktop
+
+将插件装到应用使用的 profile。把目标 Agent preset 的 `config.plugins` 中的官方 PTC 执行器条目替换为以下配置，再用该 preset 创建会话。已有的执行器 `config` 可以沿用。普通工具模式可以管理脚本，按名称执行需要启用 PTCWork 执行器。
+
+```yaml
+- id: tool-executor-ptc
+  name: dsh-ptcwork/executor
+```
+
+## Agent 用法
+
+在 PTC 模式中，通过 `run_code` 程序调用 `tools.ptc_scripts`。例如，把可复用程序保存到当前项目。
+
+```typescript
+console.log(await tools.ptc_scripts({
+  action: "create",
+  name: "hello",
+  description: "返回示例结果",
+  code: "console.log({ ok: true });"
+}));
+```
+
+之后直接调用 `run_code`。
+
+```json
+{ "script": "hello", "description": "运行示例脚本" }
+```
+
+脚本的归属取自创建会话时记录的项目目录。每个项目可以拥有同名脚本。默认按调用 Agent 的项目查找，即使会话之后切换了工作目录。跨项目时，先用 `ptc_scripts({ action: "projects" })` 获取项目 ID，再在 `run_code` 中显式传入 `project`。
+
+```json
+{
+  "script": "hello",
+  "description": "运行另一个项目保存的示例脚本",
+  "project": "<项目 ID>"
+}
+```
+
+跨项目参数只决定脚本来源，实际执行沿用调用 Agent 的当前工作目录、可用工具、沙箱和审批策略。临时程序仍使用原生的 `run_code({ code, description })`。
+
+| `ptc_scripts` 操作 | 参数 |
+| --- | --- |
+| `projects` | 列出含脚本的项目及其 ID |
+| `list` | 可选 `project`，返回脚本元数据 |
+| `get` | `name`，可选 `project`，返回源码和 `revision` |
+| `create` | `name`、`description`、`code`，保存到当前项目 |
+| `update` | `name`、`revision`、`description`、`code`，可选 `project` |
+| `delete` | `name`、`revision`，可选 `project` |
+
+## 用户管理
+
+安装用户命令行后即可运行 `dsh-ptcwork`。如果已克隆仓库，也可以在源码目录运行 `node src/cli.js`。
+
+```sh
+npm install --global --omit=peer ./dsh-ptcwork-0.1.0.tgz
+dsh-ptcwork projects
+dsh-ptcwork list --project .
+dsh-ptcwork get hello --project .
+```
+
+命令默认使用当前目录作为项目，可用 `--project 路径` 指定项目。查询、修改或删除时也可以用 `--project-id ID` 选择已有项目。`create` 和 `update` 的 `--file` 参数接收 TypeScript 文件路径，传入 `-` 时读取标准输入。用 `list` 或 `get` 返回的 `revision` 来更新和删除脚本。
+
+```sh
+dsh-ptcwork create report --description "生成项目报告" --file ./report.ts
+dsh-ptcwork update report --revision "<当前 revision>" --description "更新项目报告" --file ./report.ts
+dsh-ptcwork delete report --revision "<当前 revision>"
+```
+
+脚本统一存储在 `$DSH_HOME/ptcwork/scripts.sqlite`，默认位置为 `~/.dsh/ptcwork/scripts.sqlite`。使用同一 `DSH_HOME` 的 profiles 和命令行共享该库。更新和删除按 `revision` 检查当前版本，避免覆盖另一会话刚保存的修改。
+
+## 从源码构建
+
+```sh
+npm test
+npm pack
+```
