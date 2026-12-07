@@ -1,6 +1,6 @@
 {
   "name": "dsh-ptcwork",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A shared, project-scoped PTC script library for DeepSeek Harness",
   "homepage": "https://github.com/Lin928rain/DSH-PTCWork#readme",
   "repository": { "type": "git", "url": "git+https://github.com/Lin928rain/DSH-PTCWork.git" },
@@ -12,6 +12,7 @@
   "exports": {
     ".": "./src/plugin.js",
     "./executor": "./src/executor.js",
+    "./origin": { "types": "./src/origin.d.ts", "default": "./src/origin.js" },
     "./package.json": "./package.json"
   },
   "files": ["src", "cordis.patch.yml", "ptc.patch.yml"],

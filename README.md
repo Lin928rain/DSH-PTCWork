@@ -4,10 +4,10 @@ PTCWork 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 
 
 ## 快速开始
 
-需要 DeepSeek Harness `0.2.2-rc.5` 和 Node.js 24 或更新版本。从 [v0.1.0 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v0.1.0) 下载 `dsh-ptcwork-0.1.0.tgz` 和 `ptc.patch.yml`，放在同一个目录。
+需要 DeepSeek Harness `0.2.2-rc.5` 和 Node.js 24 或更新版本。从 [v0.2.0 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v0.2.0) 下载 `dsh-ptcwork-0.2.0.tgz` 和 `ptc.patch.yml`，放在同一个目录。已有 PTCWork 的用户可在原 profile 上用新版包重新运行安装命令，原有脚本可继续使用。
 
 ```sh
-dsh plugin --profile headless add ./dsh-ptcwork-0.1.0.tgz
+dsh plugin --profile headless add ./dsh-ptcwork-0.2.0.tgz
 dsh headless --patch ./ptc.patch.yml "用 ptc_scripts 列出当前项目的 PTC 脚本"
 ```
 
@@ -62,12 +62,28 @@ console.log(await tools.ptc_scripts({
 | `update` | `name`、`revision`、`description`、`code`，可选 `project` |
 | `delete` | `name`、`revision`，可选 `project` |
 
+## 工具作者读取调用来源
+
+DSH 宿主工具可从 `dsh-ptcwork/origin` 导入 `getSavedPtcOrigin`，传入工具收到的 `exec`。例如在工具的 `defineTool` 定义中读取来源。
+
+```typescript
+import { getSavedPtcOrigin } from "dsh-ptcwork/origin";
+
+// 在 defineTool 的 execute(args, exec) 中
+const origin = getSavedPtcOrigin(exec);
+if (origin) {
+  console.info("已保存的 PTC 脚本调用了此工具", origin);
+}
+```
+
+返回值包含只读的 `name`、`project`（脚本来源项目 ID）和 `revision`（此次实际加载的脚本版本）。普通调用和临时 `run_code` 返回 `undefined`。工具可自行选择怎样使用这些元数据，现有工具参数和调用方式照常使用。此接口用于 DSH 宿主工具。外部 MCP 服务需要桥接层提供相应元数据。
+
 ## 用户管理
 
 安装用户命令行后即可运行 `dsh-ptcwork`。如果已克隆仓库，也可以在源码目录运行 `node src/cli.js`。
 
 ```sh
-npm install --global --omit=peer ./dsh-ptcwork-0.1.0.tgz
+npm install --global --omit=peer ./dsh-ptcwork-0.2.0.tgz
 dsh-ptcwork projects
 dsh-ptcwork list --project .
 dsh-ptcwork get hello --project .

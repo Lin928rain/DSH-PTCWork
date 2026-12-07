@@ -1,5 +1,6 @@
 import { Config, PtcExecutor } from '@deepseek-ai/dsh-tool-executor-ptc'
 import { ToolArgsError } from '@deepseek-ai/dsh-tools'
+import { runWithSavedPtcOrigin } from './execution-origin.js'
 import { projectForAgent, scriptName, withLibrary } from './store.js'
 
 export { Config }
@@ -60,8 +61,9 @@ function decorate(transport, ctx) {
       }
       exec.signal.throwIfAborted()
       const target = project === undefined ? projectForAgent(exec.agent).id : project
-      const { code } = withLibrary(library => library.get(target, scriptName(script)))
-      return transport.execute({ ...native, code }, exec)
+      const saved = withLibrary(library => library.get(target, scriptName(script)))
+      const origin = { name: saved.name, project: saved.project, revision: saved.revision }
+      return runWithSavedPtcOrigin(exec.token, origin, () => transport.execute({ ...native, code: saved.code }, exec))
     },
     presentCall(args) {
       if (typeof args?.script !== 'string' || typeof args.description !== 'string') {
