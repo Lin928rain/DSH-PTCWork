@@ -11,7 +11,7 @@ export function apply(ctx, config) {
   ctx.tools.setExecutor(new ScriptExecutor(ctx, config))
 }
 
-class ScriptExecutor extends PtcExecutor {
+export class ScriptExecutor extends PtcExecutor {
   #ctx
   #transport
 

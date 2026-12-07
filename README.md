@@ -4,10 +4,10 @@ PTCWork 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 
 
 ## 快速开始
 
-需要 DeepSeek Harness `0.2.2-rc.5` 和 Node.js 24 或更新版本。从 [v0.2.1 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v0.2.1) 下载 `dsh-ptcwork-0.2.1.tgz` 和 `ptc.patch.yml`，放在同一个目录。已有 PTCWork 的用户可在原 profile 上用新版包重新运行安装命令，原有脚本可继续使用。
+需要 DeepSeek Harness `0.2.2-rc.5` 和 Node.js 24 或更新版本。从 [v0.2.2 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v0.2.2) 下载 `dsh-ptcwork-0.2.2.tgz`。使用 PTC 模式时同时下载 `ptc.patch.yml`，使用 Native 模式时下载 `native.patch.yml`，将补丁和安装包放在同一个目录。已有 PTCWork 的用户可在原 profile 上用新版包重新运行安装命令，原有脚本可继续使用。
 
 ```sh
-dsh plugin --profile headless add ./dsh-ptcwork-0.2.1.tgz
+dsh plugin --profile headless add ./dsh-ptcwork-0.2.2.tgz
 dsh headless --patch ./ptc.patch.yml "用 ptc_scripts 列出当前项目的 PTC 脚本"
 ```
 
@@ -15,12 +15,33 @@ dsh headless --patch ./ptc.patch.yml "用 ptc_scripts 列出当前项目的 PTC 
 
 ### Web / Desktop
 
-将插件装到应用使用的 profile。把目标 Agent preset 的 `config.plugins` 中的官方 PTC 执行器条目替换为以下配置，再用该 preset 创建会话。已有的执行器 `config` 可以沿用。普通工具模式可以管理脚本，按名称执行需要启用 PTCWork 执行器。
+将插件装到应用使用的 profile。使用 PTC 预设时，把目标 Agent preset 的 `config.plugins` 中的官方 PTC 执行器条目替换为以下配置，再用该 preset 创建会话。已有的执行器 `config` 可以沿用。
 
 ```yaml
 - id: tool-executor-ptc
   name: dsh-ptcwork/executor
 ```
+
+### Native 模式的 `ptc_run`
+
+将 PTCWork 安装到对应 profile，再将以下条目加入 Native 预设的 `config.plugins`，保留该预设的 Native 执行器。Headless 可以在 Native profile 上使用 `--patch ./native.patch.yml`。DSH 的默认配置已加载 Node PTC runtime。
+
+```yaml
+- id: ptcwork-native
+  name: dsh-ptcwork/native
+```
+
+Native 会话可以直接调用 `ptc_scripts` 管理脚本，也可以直接调用 `ptc_run`。传 `code` 运行临时代码，或传 `script` 运行命名脚本，两者都要提供 `description`。
+
+```json
+{ "code": "console.log(await tools.ptc_scripts({ action: 'list' }));", "description": "列出当前项目的脚本" }
+```
+
+```json
+{ "script": "hello", "description": "运行示例脚本" }
+```
+
+`ptc_run` 支持命名脚本的 `project` 和 `expectedRevision` 参数。程序内通过 `tools.<工具名>(参数)` 调用当前会话可用的工具，调用仍经过 DSH 的工具策略。
 
 ## Agent 用法
 
@@ -87,7 +108,7 @@ if (origin) {
 安装用户命令行后即可运行 `dsh-ptcwork`。如果已克隆仓库，也可以在源码目录运行 `node src/cli.js`。
 
 ```sh
-npm install --global --omit=peer ./dsh-ptcwork-0.2.1.tgz
+npm install --global --omit=peer ./dsh-ptcwork-0.2.2.tgz
 dsh-ptcwork projects
 dsh-ptcwork list --project .
 dsh-ptcwork get hello --project .

@@ -32,7 +32,8 @@ export function apply(ctx) {
     description: 'Manage reusable PTC scripts. Save useful TypeScript run_code programs with create so they can be called in later sessions. '
       + 'list defaults to this project, get reads source and revision, and projects lists project IDs. '
       + 'update replaces the description and source. update and delete require the revision from list or get. '
-      + 'Use run_code with script, description and an optional project ID to execute a saved script.',
+      + 'To execute a saved script, use run_code in PTC mode or ptc_run when available in Native mode. '
+      + 'Pass script, description and an optional project ID.',
     parameters: {
       action: { type: 'string', required: true, enum: Object.keys(actions), description: 'Library operation.' },
       name: { type: 'string', description: 'Script name, required for get, create, update and delete.' },
