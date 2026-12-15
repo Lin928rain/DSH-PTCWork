@@ -1,37 +1,35 @@
-import { Config, PtcExecutor } from '@deepseek-ai/dsh-tool-executor-ptc'
+import { registerBindings } from './bindings.js'
+import { PtcToolRegistry } from '@deepseek-ai/dsh-tool-registry-ptc'
 import { ToolArgsError } from '@deepseek-ai/dsh-tools'
 import { runWithSavedPtcOrigin } from './execution-origin.js'
 import { projectForAgent, scriptName, withLibrary } from './store.js'
 
-export { Config }
+export const Config = PtcToolRegistry.Config
 export const name = 'ptcwork-executor'
 export const inject = ['tools', 'systemPrompt', 'ptcRuntime']
 
 export function apply(ctx, config) {
-  ctx.tools.setExecutor(new ScriptExecutor(ctx, config))
+  scriptRegistry(ctx, config, 'run_code').mountRoot()
 }
 
-export class ScriptExecutor extends PtcExecutor {
-  #ctx
-  #transport
-
-  constructor(ctx, config) {
-    super(ctx, config)
-    this.#ctx = ctx
-  }
-
-  // DSH 0.2.2-rc.5 uses this factory for both schema projection and dispatch.
-  // Adapt only the entry and let the original executor own the invocation.
-  requirePtcTransport() {
-    return this.#transport ??= decorate(super.requirePtcTransport(), this.#ctx)
-  }
+export function scriptRegistry(ctx, config, name) {
+  const registry = new PtcToolRegistry(ctx, { name, config, host: 'bound' })
+  // Keep the registry's entry identity for SDK declarations and visibility checks.
+  const entry = registry.get(name)
+  const transport = Object.defineProperties({}, Object.getOwnPropertyDescriptors(entry))
+  Object.defineProperties(entry, Object.getOwnPropertyDescriptors(decorate(transport, ctx)))
+  registerBindings(entry, registry)
+  return registry
 }
 
 function decorate(transport, ctx) {
   return {
-    ...transport,
     get description() {
-      return transport.description + ' To execute a saved TypeScript PTC script, provide script and description instead of code. '
+      const help = transport.name === 'ptc_run'
+        ? transport.description.replace('per the declarations in the system prompt', 'using the tools in this session')
+          + ' Call ptc_run directly, outside the program.'
+        : transport.description
+      return help + ' To execute a saved TypeScript PTC script, provide script and description instead of code. '
         + 'The script is looked up in the calling session’s original project. '
         + 'Supply project to use another project’s script by its ID from ptc_scripts.'
     },
@@ -49,6 +47,9 @@ function decorate(transport, ctx) {
       }
     },
     async execute(args, exec) {
+      if (transport.name === 'ptc_run' && exec.parent !== undefined) {
+        throw new ToolArgsError(['call ptc_run directly, outside the program'])
+      }
       if (!args || typeof args !== 'object' || Array.isArray(args)) return transport.execute(args, exec)
       const { script, project, expectedRevision, ...native } = args
       if (script === undefined) {

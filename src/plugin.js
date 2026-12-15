@@ -1,3 +1,4 @@
+import { hasBinding } from './bindings.js'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { projectForAgent, scriptName, withLibrary } from './store.js'
 
@@ -16,6 +17,7 @@ const actions = {
 export function apply(ctx) {
   ctx.provide('ptcWorkLibrary', Object.freeze({
     version: 1,
+    hasBinding,
     catalog: () => withLibrary(library => library.projects().map(({ id, path }) => ({
       id, path, scripts: library.list(id).map(({ name, description }) => ({ name, description })),
     }))),

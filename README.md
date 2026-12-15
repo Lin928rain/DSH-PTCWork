@@ -4,10 +4,10 @@ PTCWork 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 
 
 ## 快速开始
 
-需要 DeepSeek Harness `0.2.2-rc.5` 和 Node.js 24 或更新版本。从 [v0.2.2 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v0.2.2) 下载 `dsh-ptcwork-0.2.2.tgz`。使用 PTC 模式时同时下载 `ptc.patch.yml`，使用 Native 模式时下载 `native.patch.yml`，将补丁和安装包放在同一个目录。已有 PTCWork 的用户可在原 profile 上用新版包重新运行安装命令，原有脚本可继续使用。
+需要 DeepSeek Harness `0.3.0-rc.2` 和 Node.js 24.22.3（24.x）或 26.13.1 以上。从 [v2.0.0 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v2.0.0) 下载 `dsh-ptcwork-2.0.0.tgz`。使用 PTC 模式时同时下载 `ptc.patch.yml`，使用 Native 模式时下载 `native.patch.yml`，将补丁和安装包放在同一个目录。已有 PTCWork 的用户可在原 profile 上用新版包重新运行安装命令，原有脚本可继续使用。请用新版补丁替换旧补丁，避免重复注册根工具。旧版 DSH 请保留 v0.2.2。
 
 ```sh
-dsh plugin --profile headless add ./dsh-ptcwork-0.2.2.tgz
+dsh plugin --profile headless add ./dsh-ptcwork-2.0.0.tgz
 dsh headless --patch ./ptc.patch.yml "用 ptc_scripts 列出当前项目的 PTC 脚本"
 ```
 
@@ -18,7 +18,7 @@ dsh headless --patch ./ptc.patch.yml "用 ptc_scripts 列出当前项目的 PTC 
 将插件装到应用使用的 profile。使用 PTC 预设时，把目标 Agent preset 的 `config.plugins` 中的官方 PTC 执行器条目替换为以下配置，再用该 preset 创建会话。已有的执行器 `config` 可以沿用。
 
 ```yaml
-- id: tool-executor-ptc
+- id: tool-registry-ptc
   name: dsh-ptcwork/executor
 ```
 
@@ -108,7 +108,7 @@ if (origin) {
 安装用户命令行后即可运行 `dsh-ptcwork`。如果已克隆仓库，也可以在源码目录运行 `node src/cli.js`。
 
 ```sh
-npm install --global --omit=peer ./dsh-ptcwork-0.2.2.tgz
+npm install --global --omit=peer ./dsh-ptcwork-2.0.0.tgz
 dsh-ptcwork projects
 dsh-ptcwork list --project .
 dsh-ptcwork get hello --project .
@@ -127,6 +127,7 @@ dsh-ptcwork delete report --revision "<当前 revision>"
 ## 从源码构建
 
 ```sh
+npm install
 npm test
 npm pack
 ```
