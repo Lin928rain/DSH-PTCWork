@@ -1,7 +1,7 @@
 name: DSH compatibility
 on:
   push:
-    branches: [main, compat/0.3.x, upgrade/dsh-0.3]
+    branches: [main, feature/market-updates, compat/0.3.x, upgrade/dsh-0.3]
   workflow_dispatch:
   schedule:
     - cron: '17 3 * * *'
@@ -36,7 +36,7 @@ jobs:
           fi
       - name: Check declared compatibility with DSH prerelease semantics
         run: node --test test/dsh-range.test.mjs
-      - run: npm test
+      - run: npm run build && git diff --exit-code -- client.js && npm test
       - name: Install package in a clean DSH profile
         run: |
           export DSH_HOME="$RUNNER_TEMP/dsh-home"
