@@ -1,13 +1,15 @@
 # DSH PTCWork
 
+**兼容范围** 从 DSH `0.3.0-rc.2` 起，支持同一 0.3.x 系列的后续 RC、正式版和补丁版。当前验证版本为 `0.3.0-rc.4`。未来版本可能改变接口，请参考 [每日兼容性检查](https://github.com/Lin928rain/DSH-PTCWork/actions/workflows/dsh-compatibility.yml)。0.4.0 及其预发布版需要重新验证。
+
 PTCWork 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的持久化 PTC 脚本库。Agent 可以把可复用的 TypeScript `run_code` 程序保存为命名脚本，在新会话或重启 Harness 后按名称运行。脚本默认按项目查找，用户也能从命令行管理同一个库。
 
 ## 快速开始
 
-需要 DeepSeek Harness `0.3.0-rc.2` 和 Node.js 24.22.3（24.x）或 26.13.1 以上。从 [v2.0.0 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v2.0.0) 下载 `dsh-ptcwork-2.0.0.tgz`。使用 PTC 模式时同时下载 `ptc.patch.yml`，使用 Native 模式时下载 `native.patch.yml`，将补丁和安装包放在同一个目录。已有 PTCWork 的用户可在原 profile 上用新版包重新运行安装命令，原有脚本可继续使用。请用新版补丁替换旧补丁，避免重复注册根工具。旧版 DSH 请保留 v0.2.2。
+需要 DeepSeek Harness `0.3.x` 和 Node.js 24.22.3（24.x）或 26.13.1 以上。从 [v2.0.1 Release](https://github.com/Lin928rain/DSH-PTCWork/releases/tag/v2.0.1) 下载 `dsh-ptcwork-2.0.1.tgz`。使用 PTC 模式时同时下载 `ptc.patch.yml`，使用 Native 模式时下载 `native.patch.yml`，将补丁和安装包放在同一个目录。已有 PTCWork 的用户可在原 profile 上用新版包重新运行安装命令，原有脚本可继续使用。请用新版补丁替换旧补丁，避免重复注册根工具。旧版 DSH 请保留 v0.2.2。
 
 ```sh
-dsh plugin --profile headless add ./dsh-ptcwork-2.0.0.tgz
+dsh plugin --profile headless add ./dsh-ptcwork-2.0.1.tgz
 dsh headless --patch ./ptc.patch.yml "用 ptc_scripts 列出当前项目的 PTC 脚本"
 ```
 
@@ -108,7 +110,7 @@ if (origin) {
 安装用户命令行后即可运行 `dsh-ptcwork`。如果已克隆仓库，也可以在源码目录运行 `node src/cli.js`。
 
 ```sh
-npm install --global --omit=peer ./dsh-ptcwork-2.0.0.tgz
+npm install --global --omit=peer ./dsh-ptcwork-2.0.1.tgz
 dsh-ptcwork projects
 dsh-ptcwork list --project .
 dsh-ptcwork get hello --project .

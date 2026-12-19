@@ -1,7 +1,7 @@
 name: DSH compatibility
 on:
   push:
-    branches: [main, upgrade/dsh-0.3]
+    branches: [main, compat/0.3.x, upgrade/dsh-0.3]
   workflow_dispatch:
   schedule:
     - cron: '17 3 * * *'
@@ -27,7 +27,15 @@ jobs:
           [[ "$tag" =~ ^dsh-v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]]
           echo "DSH_VERSION=${tag#dsh-v}" >> "$GITHUB_ENV"
           echo "Upstream $tag · target $(node -p 'require("./package.json").engines.dsh')" >> "$GITHUB_STEP_SUMMARY"
-      - run: npm ci
+      - name: Install dependencies for the selected DSH version
+        run: |
+          if [[ "$DSH_VERSION" == "$(node -p 'require("./package.json").devDependencies["@deepseek-ai/dsh-tools"]')" ]]; then
+            npm ci
+          else
+            npm install --no-save --package-lock=false --no-audit --no-fund "@deepseek-ai/dsh-tools@$DSH_VERSION" "@deepseek-ai/dsh-tool-registry-ptc@$DSH_VERSION"
+          fi
+      - name: Check declared compatibility with DSH prerelease semantics
+        run: node --test test/dsh-range.test.mjs
       - run: npm test
       - name: Install package in a clean DSH profile
         run: |
@@ -37,5 +45,4 @@ jobs:
           archive=$(npm pack --silent)
           dsh plugin --profile headless add "$PWD/$archive"
           for mode in ptc native; do dsh headless --patch "./$mode.patch.yml" --dump-config > "$mode.yml"; grep -F "name: dsh-ptcwork/" "$mode.yml"; done
-          test "$DSH_VERSION" = "$(node -p 'require("./package.json").engines.dsh')"
           echo 'Package checks and profile composition passed.' >> "$GITHUB_STEP_SUMMARY"

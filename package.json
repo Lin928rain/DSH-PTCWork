@@ -1,6 +1,6 @@
 {
   "name": "dsh-ptcwork",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A shared, project-scoped PTC script library for DeepSeek Harness",
   "homepage": "https://github.com/Lin928rain/DSH-PTCWork#readme",
   "repository": {
@@ -18,7 +18,7 @@
   ],
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "0.3.0-rc.2"
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
   },
   "bin": {
     "dsh-ptcwork": "./src/cli.js"
@@ -43,12 +43,17 @@
     "test": "node --disable-warning=ExperimentalWarning --test"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-tool-registry-ptc": "0.3.0-rc.2"
+    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.2 <0.4.0-0",
+    "@deepseek-ai/dsh-tool-registry-ptc": ">=0.3.0-rc.2 <0.4.0-0"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "devDependencies": {
+    "semver": "7.8.5",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tool-registry-ptc": "0.3.0-rc.4"
   }
 }
